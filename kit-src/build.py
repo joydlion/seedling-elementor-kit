@@ -3,7 +3,7 @@ import json, pathlib, zipfile, datetime, random
 from el import *
 
 random.seed(2026)
-VERSION = '1.0.0'
+VERSION = '1.0.1'
 ROOT = pathlib.Path(__file__).resolve().parent
 SVG = ROOT / 'svg'
 OUT = ROOT / 'build'

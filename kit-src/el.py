@@ -43,7 +43,7 @@ NO_ICON = {'value': '', 'library': ''}
 
 def ACC(items, cls, title_tag='h3'):
     """items: list of (title_html, [child elements])"""
-    w = W('n-accordion', {
+    w = W('nested-accordion', {
         'items': [{'item_title': t, '_id': rid()} for t, _ in items],
         'accordion_item_title_icon': NO_ICON, 'accordion_item_title_icon_active': NO_ICON,
         'title_tag': title_tag, 'default_state': 'all_collapsed', 'max_items_expended': 'one',
@@ -72,7 +72,7 @@ def FORM(name, fields, redirect, button='Send'):
         'invalid_message': 'Please check this field.',
     }, 'g2g-form')
 
-def NAV(menu_slug='main-menu'):
+def NAV(menu_slug='header-menu'):
     return W('nav-menu', {
         'menu': menu_slug, 'layout': 'horizontal', 'align_items': 'right', 'pointer': 'none',
         'dropdown': 'tablet', 'full_width': 'stretch', 'toggle': 'burger', 'text_align': 'aside',

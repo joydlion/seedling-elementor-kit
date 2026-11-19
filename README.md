@@ -41,7 +41,7 @@ git push && git push --tags
 
 1. Delete the default Sample Page and draft Privacy Policy page (and empty the trash) on a fresh site.
 2. **Elementor → Tools → Website Templates → Import**, upload the zip from `dist/`, keep all parts checked.
-3. **Appearance → Menus**: create **Main Menu** with About, Partner With Us, Contact.
+3. **Appearance → Menus**: create **Header Menu** with About, Partner With Us, Contact.
 4. **Elementor → Tools → Regenerate CSS & Data**, then purge the host cache.
 5. Rank Math: noindex the three thank-you pages and exclude them from the sitemap.
 

@@ -2,6 +2,11 @@
 
 All notable changes to the Good to Grow Therapy Elementor kit. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-11-30
+
+### Fixed
+- Hero illustration: the red star no longer jumps next to the headline on hover (the hover rotation now keeps its position).
+
 ## [1.1.0] - 2026-11-30
 
 Brand logos and reusable templates. Includes the 1.0.1 fixes.

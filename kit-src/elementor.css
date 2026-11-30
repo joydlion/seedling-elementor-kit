@@ -114,7 +114,7 @@ body .scene .bloom,body .scene .ring,body .scene .star{transform-origin:50% 50%;
 body .scene:hover .plant{transform:rotate(-2.2deg)}
 body .scene:hover .bloom{transform:rotate(72deg) scale(1.08)}
 body .scene:hover .ring{transform:rotate(40deg)}
-body .scene:hover .star{transform:rotate(90deg) scale(1.2)}
+body .scene:hover .star{transform:translate(548px,150px) rotate(90deg) scale(1.2)}
 body .scene .m{transition:transform .35s var(--ease)}
 body .scene .m .ul{stroke-dasharray:1;stroke-dashoffset:0}
 body .scene .m:hover{transform:translateX(6px)}

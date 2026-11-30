@@ -14,6 +14,7 @@ Open `prototype/index.html` for a static preview of every page.
 
 | Folder | Contents |
 |---|---|
+| `brand/web/` | Web-optimized logos and site icon used by the kit |
 | `kit-src/` | Kit source: `build.py` (page and template definitions), `el.py` (Elementor JSON helpers), `elementor.css` (Site Settings custom CSS), `svg/` (illustrations) |
 | `dist/` | Built kit `.zip` files, one per version. Import these into WordPress |
 | `tools/illustrations/` | Python scripts that generate the SVG illustrations |
@@ -39,11 +40,19 @@ git push && git push --tags
 
 ## Import into WordPress
 
+0. **Push this repository and its tags to GitHub first.** The header and footer logos are downloaded from `brand/web/` at the version tag during import.
 1. Delete the default Sample Page and draft Privacy Policy page (and empty the trash) on a fresh site.
 2. **Elementor → Tools → Website Templates → Import**, upload the zip from `dist/`, keep all parts checked.
 3. **Appearance → Menus**: create **Header Menu** with About, Partner With Us, Contact.
-4. **Elementor → Tools → Regenerate CSS & Data**, then purge the host cache.
-5. Rank Math: noindex the three thank-you pages and exclude them from the sitemap.
+4. **Settings → General → Site Icon**: upload `brand/web/g2g-site-icon-512.png`.
+5. **Elementor → Tools → Regenerate CSS & Data**, then purge the host cache.
+6. Rank Math: noindex the three thank-you pages and exclude them from the sitemap.
+
+## Adding a new page
+
+Header, footer, colors, fonts and buttons apply to every page automatically. For layouts, create the page, open it in Elementor,
+click the folder icon (**Add Template**) → **My Templates**, and insert **G2G · Inner page starter** or any **G2G ·** section.
+Turn off the theme's page title once under **Hello → Settings** (or per page: Page Settings → Hide Title).
 
 **Styling-only change?** You can skip a full re-import: paste `kit-src/elementor.css` into **Site Settings → Custom CSS** (replace `{{TORN}}` with the contents of `kit-src/torn.txt`, or copy the CSS from the built zip's `site-settings.json`).
 

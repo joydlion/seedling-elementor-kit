@@ -2,6 +2,18 @@
 
 All notable changes to the Good to Grow Therapy Elementor kit. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-11-30
+
+Brand logos and reusable templates. Includes the 1.0.1 fixes.
+
+### Added
+- Final brand logos from the client's brand kit: color logo in the header, champagne logo in the footer, 512 px site icon (`brand/web/`).
+- 11 reusable saved templates under **Templates → Saved Templates** (and **My Templates** in the editor): an inner page starter, light and dark page intros, step cards, notebook with sticky note, chalkboard, FAQ accordion, two option cards, ticket call to action, form on clipboard, placeholder box.
+
+### Changed
+- Header and footer show the logo image instead of the text wordmark. The logo links home with an accessible label.
+- Mobile header keeps the Join Our Team button on one line.
+
 ## [1.0.1] - 2026-11-19
 
 Fixes found after the first staging import.

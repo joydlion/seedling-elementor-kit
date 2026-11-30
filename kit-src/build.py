@@ -3,7 +3,7 @@ import json, pathlib, zipfile, datetime, random
 from el import *
 
 random.seed(2026)
-VERSION = '1.0.1'
+VERSION = '1.1.0'
 ROOT = pathlib.Path(__file__).resolve().parent
 SVG = ROOT / 'svg'
 OUT = ROOT / 'build'
@@ -13,6 +13,14 @@ CSS = (ROOT / 'elementor.css').read_text().replace('{{TORN}}', TORN)
 
 U = {'home': '/', 'about': '/about/', 'partner': '/partner-with-us/', 'join': '/join-our-team/', 'contact': '/contact/',
      'faq': '/compliance-and-faq/', 'privacy': '/privacy-policy/', 'a11y': '/accessibility/'}
+
+BRAND = f'https://raw.githubusercontent.com/joydlion/seedling-elementor-kit/v{VERSION}/brand/web'
+
+def LOGO(file, cls, alt='Good to Grow Therapy'):
+    """Brand logo as a stock Image widget. Elementor downloads it into the Media Library on import."""
+    return W('image', {'image': {'url': f'{BRAND}/{file}', 'id': '', 'size': '', 'alt': alt, 'source': 'library'},
+                       'image_size': 'full', 'link_to': 'custom',
+                       'link': {'url': '/', 'is_external': '', 'nofollow': '', 'custom_attributes': 'aria-label|Good to Grow Therapy, home'}}, cls)
 
 ic = lambda body: ('<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
                    f'stroke-linejoin="round" aria-hidden="true" focusable="false">{body}</svg>')
@@ -269,7 +277,7 @@ def thanks(h1, p):
 # ---------------------------------------------------------------- HEADER / FOOTER
 def header():
     return top(C('hdr', C('wrap hdr-row',
-                 H('<span>Good to Grow</span><span>THERAPY</span>', 'div', 'brand', url='/'),
+                 LOGO('g2g-logo-horizontal-color.png', 'site-logo'),
                  C('hdr-nav', NAV(), B('Join Our Team', U['join'], 'btn-r btn-cta'))), title='Header'))
 
 def footer():
@@ -279,11 +287,71 @@ def footer():
               '<span aria-hidden="true">Instagram</span></a></div>')
     return top(C('ftr dark',
                  C('wrap',
-                   C('ftop', C('', H('<span>Good to Grow</span><span>THERAPY</span>', 'div', 'brand', url='/'),
+                   C('ftop', C('', LOGO('g2g-logo-horizontal-champagne.png', 'site-logo'),
                                T('<p>Therapy for K-12 students, delivered through school systems.</p>')),
                      C('', ICONLIST([('Compliance and FAQ', U['faq']), ('Privacy Policy', U['privacy']),
                                      ('Accessibility Statement', U['a11y']), ('Contact', U['contact'])], 'fl'), tag='nav')),
                    C('fbot', T('<p>Good to Grow Therapy, LLC. Canton, GA.</p>'), X(social))), title='Footer'))
+
+
+# ---------------------------------------------------------------- REUSABLE SAVED TEMPLATES (Templates > Saved Templates / My Templates)
+def fresh_ids(els):
+    """Give a reused section new element IDs so every saved template is independent."""
+    import copy
+    els = copy.deepcopy(els)
+    def walk(es):
+        for e in es:
+            e['id'] = rid()
+            for it in e.get('settings', {}).get('items', []) + e.get('settings', {}).get('form_fields', []) + e.get('settings', {}).get('icon_list', []):
+                it['_id'] = rid()
+            walk(e.get('elements', []))
+    walk(els); return els
+
+def saved_templates():
+    ph = lambda s: f'[{s}]'
+    intro = lambda dark=False: page_intro(ph('Page label'), f'{ph("Page headline")} <span class="it">{ph("italic accent")}.</span>',
+                                          ph('One sentence that says who this page is for.'), B(ph('Main action'), U['contact']),
+                                          svg('join.svg' if dark else 'about.svg'), 'dark' if dark else '')
+    sheet = C('sec', C('wrap story',
+              C('sheet rv', EYE(ph('Section label')), H(f'{ph("Section heading")} <span class="hl">{ph("highlight")}.</span>', 'h2'),
+                T(f'<p>{ph("A short paragraph.")}</p><ul><li>{ph("Point one")}</li><li>{ph("Point two")}</li><li>{ph("Point three")}</li></ul>'), title='Notebook sheet'),
+              C('note rv', H(ph('Short note.'), 'p'), T(f'<p>{ph("One supporting line.")}</p>'), title='Sticky note')), tag='section', title='Notebook + sticky note')
+    cta = C('sec tight on-grid', C('wrap', ticket(f'{ph("Closing line")} <span class="it">{ph("accent")}.</span>', 'Contact Us', U['contact'], flush=True)),
+            tag='section', title='Ticket call to action')
+    steps = how_band(ph('Section label'), f'{ph("Section heading")} <span class="it">{ph("accent")}.</span>', ph('One supporting sentence.'),
+                     [(ph(f'Step {i}'), ph('One or two sentences.')) for i in range(1, 5)])
+    board = C('board-sec sec', C('wrap', C('board dark rv',
+              C('', EYE(ph('Section label')), H(f'{ph("Heading with")} <span class="chalk-ul">{ph("underline")}</span>', 'h2'),
+                T(f'<p>{ph("A short paragraph.")}</p>'), C('acts', B(ph('Button'), U['join']))),
+              X(svg('doodle.svg') + TRAY, 'deco'), title='Chalkboard')), tag='section', title='Chalkboard')
+    faq = C('sec', C('wrap', C('sec-head', EYE('FAQ'), H(ph('Questions heading'), 'h2')),
+            ACC([(ph(f'Question {i}?'), [T(f'<p>{ph("Short, direct answer in two or three sentences.")}</p>')]) for i in range(1, 4)], 'qa-acc faq-list')),
+            tag='section', title='FAQ accordion')
+    ways = C('sec', C('wrap', C('sec-head', EYE(ph('Section label')), H(ph('Two options heading'), 'h2')),
+             C('ways', *[C('way rv', X(f'<span class="flag">{ph("Label")}</span><div class="ibox">{svg("ico-laptop.svg" if i == 0 else "ico-school.svg")}</div>'),
+                           H(ph(f'Option {i+1}'), 'h3'), T(f'<p>{ph("One or two sentences.")}</p>'), title=f'Card {i+1}') for i in range(2)])),
+             tag='section', title='Two option cards')
+    proof = C('proof', C('wrap', C('ph', T('<p><strong>[PLACEHOLDER: approved content only]</strong>Reserved space.</p>'), title='Placeholder')),
+              tag='section', title='Placeholder box')
+    form = FORM('Contact', [field('html', 'notice', '', field_html=NOTICE), field('text', 'name', 'Name', True, '50'),
+                            field('email', 'email', 'Email', True, '50'), field('textarea', 'message', 'Message', True, rows='5'),
+                            *common_fields_end('s')], '/thanks-contact/')
+    formsec = form_section('Contact form', ph('Form heading'), ph('One sentence about what happens next.'),
+                           [(ph('Step one'), ph('Short line.')), (ph('Step two'), ph('Short line.'))], ph('Form title'), form, torn=False)
+    one = lambda el: top(el)
+    return [
+        ('301', 'G2G · Inner page starter', 'page', top(intro(), sheet, cta)),
+        ('302', 'G2G · Page intro (light)', 'container', one(intro())),
+        ('303', 'G2G · Page intro (dark)', 'container', one(intro(True))),
+        ('304', 'G2G · Step cards (dark band)', 'container', one(steps)),
+        ('305', 'G2G · Notebook + sticky note', 'container', one(sheet)),
+        ('306', 'G2G · Chalkboard', 'container', one(board)),
+        ('307', 'G2G · FAQ accordion', 'container', one(faq)),
+        ('308', 'G2G · Two option cards', 'container', one(ways)),
+        ('309', 'G2G · Ticket call to action', 'container', one(cta)),
+        ('310', 'G2G · Form on clipboard (contact)', 'container', one(formsec)),
+        ('311', 'G2G · Placeholder box', 'container', one(proof)),
+    ]
 
 # ---------------------------------------------------------------- SITE SETTINGS
 def border(px): return {'unit': 'px', 'top': str(px), 'right': str(px), 'bottom': str(px), 'left': str(px), 'isLinked': True}
@@ -344,7 +412,7 @@ def build():
     whole_site = [{'type': 'include', 'name': 'general', 'sub_name': '', 'sub_id': ''}]
     manifest = {
         'name': 'good-to-grow-therapy', 'title': 'Good to Grow Therapy',
-        'description': 'Growth Chart template kit: header, footer, 11 pages, global colors, fonts and styles. Elementor + Elementor Pro stock widgets only.',
+        'description': 'Growth Chart template kit: brand logos, header, footer, 11 pages, 11 reusable saved templates, global colors, fonts and styles. Elementor + Elementor Pro stock widgets only.',
         'author': 'Joy De Leon', 'version': '2.0', 'elementor_version': '4.4.1',
         'created': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S'), 'thumbnail': False, 'site': SITE,
         'templates': {
@@ -357,6 +425,10 @@ def build():
     }
     (OUT / 'templates' / '101.json').write_text(json.dumps(doc(header())))
     (OUT / 'templates' / '102.json').write_text(json.dumps(doc(footer())))
+    for tid, title, dtype, content in saved_templates():
+        content = fresh_ids(content)
+        manifest['templates'][tid] = {'title': title, 'doc_type': dtype, 'thumbnail': False}
+        (OUT / 'templates' / f'{tid}.json').write_text(json.dumps(doc(content, {'template': 'default', 'hide_title': 'yes'} if dtype == 'page' else {})))
     for pid, title, fn, extra in PAGES:
         slug = title.lower().replace(' ', '-')
         manifest['content']['page'][str(pid)] = {'title': title, 'excerpt': '', 'doc_type': 'wp-page', 'thumbnail': False,

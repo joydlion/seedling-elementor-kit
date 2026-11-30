@@ -422,3 +422,11 @@ body .brand .elementor-heading-title span{white-space:nowrap}
 body .hdr-row>.elementor-widget{flex:0 0 auto}
 body .e-con.sec-head.row>.e-con,body .e-con.how-top>.e-con,body .e-con.svc-top>.e-con{flex:1 1 20rem}
 body .tag .elementor-heading-title{white-space:nowrap}
+
+/* brand logo (Image widget, class "site-logo") */
+body .site-logo img{display:block;height:56px;width:auto;max-width:none}
+body .ftr .site-logo img{height:64px}
+body .site-logo a{display:inline-block;border-radius:8px}
+@media (max-width:560px){body .site-logo img{height:42px}}
+body .btn-cta .elementor-button{white-space:nowrap}
+@media (max-width:420px){body .site-logo img{height:34px}body .btn-cta .elementor-button{padding:0 12px;font-size:.9rem;min-height:44px}body .e-con.hdr-row{gap:10px}body .e-con.hdr-nav{gap:6px}}

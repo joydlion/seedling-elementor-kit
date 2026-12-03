@@ -56,9 +56,9 @@ def hero():
         y -= 11; i += 1
     p.append(f'<path d="{"".join(ticks)}" stroke="{DP}" stroke-width="2"/>')
     # step marks (bottom -> top)
-    marks = [(520, 'partner', 2), (418, 'identify need', -3), (306, 'match &amp; onboard', 2), (186, 'serve &amp; invoice', -2)]
+    marks = [(520, 'partner', 2), (418, 'identify needs', -3), (306, 'match &amp; onboard', 2), (186, 'good to grow', -2)]
     for k, (my, label, tilt) in enumerate(marks, 1):
-        tw = {1: 74, 2: 128, 3: 160, 4: 150}[k]
+        tw = {1: 74, 2: 138, 3: 160, 4: 132}[k]
         p.append(f'<g class="m m{k}">'
                  f'<path d="M{fx-16} {my+tilt}L{fx+fw+22} {my-tilt}" stroke="{CN}" stroke-width="4.5" stroke-linecap="round"/>'
                  f'<circle cx="{fx+fw+22}" cy="{my-tilt}" r="5" fill="{CN}"/>'

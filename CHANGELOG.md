@@ -2,6 +2,28 @@
 
 All notable changes to the Good to Grow Therapy Elementor kit. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-03
+
+Client review changes (GoodtoGrowV1Fback). Only the items in the client's PDF were changed, using their wording.
+
+### Changed
+- Home: hero headline and subtext, hero ruler labels, How it works heading, subtext and four steps, schools section heading, bullets and sticky note, chalkboard eyebrow and subtext.
+- About: intro subtext, story text with operational experience list, the three principles.
+- Partner With Us: intro subtext, virtual and in-person services copy, What we handle list.
+- Join Our Team: intro subtext, heading, ten role badges (titles only), sticky note subtext.
+- Contact: "Professionals: Join Our Team" button and form note.
+- Compliance and FAQ: answers to the three questions in the PDF.
+
+### Added
+- Four service folders on the home page: School Psychology, Registered Nurse, Social Workers, THI/TVI.
+- Six role icons and a five-column badge grid for the ten roles.
+- Accordions show a down caret when closed and an up caret when open (was plus/minus).
+- Home service folders: opening one folder closes the one already open.
+
+### Removed
+- Compliance documents section (Section 2) and the intro button that linked to it.
+- Tags "Draft, to be confirmed" (Partner With Us, What we handle), "Placeholder" (Partner With Us, in-person card) and "Placeholder roles" (Join Our Team).
+
 ## [1.1.1] - 2026-11-30
 
 ### Fixed

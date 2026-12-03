@@ -3,7 +3,7 @@ import json, pathlib, zipfile, datetime, random
 from el import *
 
 random.seed(2026)
-VERSION = '1.1.1'
+VERSION = '1.2.0'
 ROOT = pathlib.Path(__file__).resolve().parent
 SVG = ROOT / 'svg'
 OUT = ROOT / 'build'
@@ -28,6 +28,17 @@ I_SPEECH = ic('<path d="M7 6h18a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H15l-6 5v-5H7a3 3 
 I_OT = ic('<path d="M21 5l6 6L12 26H6v-6z"/><path d="M18 8l6 6"/><path d="M6 20l6 6"/>')
 I_PT = ic('<path d="M11 4c3 0 5 3 5 7s-2 7-5 7-4-3-4-7 1-7 4-7z"/><path d="M7 21h8"/><path d="M21 12c3 0 4 3 4 7s-1.5 6-4 6-4-2.5-4-6 1-7 4-7z"/><path d="M17 28h8"/>')
 I_HEART = ic('<path d="M16 27S6 20.8 6 14a5.5 5.5 0 0 1 10-3.2A5.5 5.5 0 0 1 26 14c0 6.8-10 13-10 13z"/><path d="M16 21v-5c0-2 1.5-3.5 4-3.5 0 2-1.5 3.5-4 3.5"/>')
+I_PSY = ic('<path d="M19 27v-4h3a3 3 0 0 0 3-3v-3l2-1-2-4a9 9 0 0 0-9-7 9 9 0 0 0-9 9c0 3 1.5 5.5 3 7v6"/><path d="M14 13a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4"/><path d="M16.5 20v.5"/>')
+I_NURSE = ic('<rect x="5" y="9" width="22" height="17" rx="3"/><path d="M12 9V6h8v3"/><path d="M16 13v9M11.5 17.5h9"/>')
+I_SOCIAL = ic('<circle cx="11" cy="10" r="3.5"/><circle cx="22" cy="12" r="3"/><path d="M4 26c0-4 3-7 7-7s7 3 7 7"/><path d="M18 22.5c.8-2 2.3-3.5 4-3.5 3 0 5 2.5 5 6"/>')
+I_EAR = ic('<path d="M9 13a7 7 0 0 1 14 0c0 4-3 5-4 7.5S17 27 13 27"/><path d="M13 13a3 3 0 0 1 6 0c0 2-2 2.5-2 4"/>')
+I_EYE = ic('<path d="M3 16s5-9 13-9 13 9 13 9-5 9-13 9S3 16 3 16z"/><circle cx="16" cy="16" r="4"/>')
+I_MORE = ic('<circle cx="16" cy="16" r="11"/><path d="M16 10.5v11M10.5 16h11"/>')
+# One folder open at a time: the folders are separate accordions, so opening one clicks the open one closed
+# (the click goes through Elementor's own accordion handler, so its animation and aria-expanded stay correct).
+FOLDER_JS = ("<script>document.addEventListener('click',function(e){var s=e.target.closest&&e.target.closest('.folder .e-n-accordion-item-title');"
+             "if(!s)return;var d=s.parentElement;if(d.open)return;document.querySelectorAll('.folder details[open]').forEach(function(o){"
+             "if(o!==d){var t=o.querySelector('.e-n-accordion-item-title');if(t)t.click();}});},true);</script>")
 BINDER_ICO = ('<svg viewBox="0 0 54 54" aria-hidden="true" focusable="false"><rect x="8" y="6" width="16" height="42" rx="3" fill="#325453" stroke="#1f3a39" stroke-width="2.5"/>'
               '<rect x="26" y="6" width="16" height="42" rx="3" fill="#f8ad5c" stroke="#1f3a39" stroke-width="2.5"/><rect x="11" y="12" width="10" height="10" rx="2" fill="#fffaf3"/>'
               '<rect x="29" y="12" width="10" height="10" rx="2" fill="#fffaf3"/><path d="M4 49h46" stroke="#1f3a39" stroke-width="3" stroke-linecap="round"/></svg>')
@@ -59,10 +70,16 @@ def steps_cards(steps, c3=False, stages=(1, 2, 3, 4)):
 def ticket(h2, btn, url, flush=False):
     return C('ticket rv' + (' flush' if flush else ''), X(STUB), C('tmain', H(h2, 'h2'), B(btn, url, 'btn-w')), title='Ticket CTA')
 
-HOW_STEPS = [('Partner', 'Your school or district reaches out, and we talk through what your students need.'),
+HOW_STEPS = [('Partner', 'Initial conversations about related services opportunities within the schools or districts.'),
+             ('Identify needs', 'Together, we determine any areas that we can provide services for.'),
+             ('Match and onboard', 'We hire and onboard our top-quality therapy professionals.'),
+             ('Good to grow!', 'Expect a seamless experience and trust that our professionals are providing the best care for your students.')]
+PARTNER_STEPS = [('Partner', 'Your school or district reaches out, and we talk through what your students need.'),
              ('Identify need', 'Your team identifies students and shares referrals through your usual process.'),
              ('Match and onboard', 'We size the support, match licensed clinicians and handle their onboarding.'),
              ('Serve and invoice', 'Clinicians work with your students, and we handle billing with your school.')]
+HOW_H2 = 'Four steps, from conversation to <span class="it">Good to Grow!</span>'
+HOW_NOTE = 'Every partnership grows the same way. You have the referrals, and we provide the services.'
 
 def how_band(eyebrow, h2, note, steps, c3=False, stages=(1, 2, 3, 4), note_is_tag=False):
     right = H(note, 'p', 'tag') if note_is_tag else T(f'<p>{note}</p>', 'how-note')
@@ -88,36 +105,39 @@ def home():
     hero = C('hero',
              C('wrap hero-grid',
                C('hero-copy', EYE('School-based therapy for K-12'),
-                 H('Virtual therapy for your students, <span class="it">handled</span> from <span class="circled">referral to invoice.</span>', 'h1'),
-                 T('<p>We match licensed clinicians to your school, then take care of onboarding and billing, so your special education team can stay focused on students.</p>', 'lede'),
+                 H('School-based therapy, providing the <span class="it">care</span> your <span class="circled">students need.</span>', 'h1'),
+                 T('<p>We bring peace of mind to families and schools by connecting students with compassionate, high-quality therapy professionals that support growth, competence and success in all learning environments.</p>', 'lede'),
                  C('acts', B('Partner With Us', U['partner']), B('Join Our Team', U['join'], 'btn-link'))),
                X(svg('hero.svg'), 'hero-art')),
              tag='section', title='Hero')
-    how = how_band('How it works', 'Four steps, from first call to <span class="it">first invoice.</span>',
-                   'Every partnership grows the same way. Your team stays in charge of referrals, and we take care of the rest.', HOW_STEPS)
+    how = how_band('How it works', HOW_H2, HOW_NOTE, HOW_STEPS)
     services = [('Speech-language therapy', "Support for students' communication goals, from licensed speech-language pathologists matched to your school.", 'folder clip'),
                 ('Occupational therapy', 'Support for fine motor, sensory and daily-living goals, from licensed occupational therapists.', 'folder f2'),
                 ('Physical therapy', 'Support for movement, mobility and access to the school setting, from licensed physical therapists.', 'folder f3'),
-                ('School counseling', 'Support for social and emotional goals, from licensed counselors working alongside your school team.', 'folder f4')]
+                ('School counseling', 'Support for social and emotional goals, from licensed counselors working alongside your school team.', 'folder f4'),
+                ('School Psychology', 'Provide psycho/behavioral evaluations and psychological services.', 'folder f2'),
+                ('Registered Nurse', 'Administers hearing/visual screenings and reviews intake documents.', 'folder f4'),
+                ('Social Workers', 'Provide family support, trauma response, and transitional services.', 'folder'),
+                ('THI/TVI', 'Provide services for students with hearing and/or visual impairments for daily success at school.', 'folder f3')]
     folders = [ACC([(f'<span class="lbl" aria-hidden="true">File 0{i+1}</span>{n}', [T(f'<p>{d}</p>')])], cls)
                for i, (n, d, cls) in enumerate(services)]
     svc = C('svc', C('wrap',
                      C('svc-top', C('', EYE('Services'), H('Support across the therapies your students need.', 'h2')),
                        T('<p>Draft list. Service names are placeholders until confirmed.</p>', 'sticky')),
-                     C('folders', *folders)), tag='section', title='Services')
+                     C('folders', *folders), X(FOLDER_JS, 'js-hook')), tag='section', title='Services')
     schools = C('schools', C('wrap schools-grid',
                 C('sheet rv', X(BINDER_CLIP), EYE('For schools and districts'),
-                  H('One partner, from <span class="hl">referral to invoice.</span>', 'h2'),
+                  H('From school partnership to <span class="hl">student service delivery</span>', 'h2'),
                   T('<p>For special education directors and procurement teams looking for one therapy partner from start to finish.</p>'),
-                  T('<ul><li>Clinician sizing and matching</li><li>Onboarding, handled for you</li><li>Billing with your school or district</li></ul>'),
+                  T('<ul><li>Identifying related services need</li><li>Onboarding, fast and efficient</li><li>Experienced service delivery</li></ul>'),
                   B('Partner With Us', U['partner']), X(MARGIN_DOODLE), title='Notebook sheet'),
-                C('note rv', H('Virtual today. In person as we grow.', 'p'),
-                  T('<p>In-person services at schools and facilities will be added as we grow.</p>'), title='Sticky note')),
+                C('note rv', H('Virtual or Face to Face', 'p'),
+                  T('<p>Whether you are a virtual academy or public school, we can provide the therapy your students need.</p>'), title='Sticky note')),
                 tag='section', title='For schools')
     board = C('board-sec', C('wrap', C('board dark rv',
-              C('', EYE('For clinicians'), H('Bring your license. Find <span class="chalk-ul">your fit</span> in school-based work.', 'h2'),
-                T('<p>We are building a network of licensed speech-language pathologists, occupational and physical therapists and counselors who work with schools as independent contractors.</p>'
-                  '<p>Tell us about your license and where you practice.</p>'),
+              C('', EYE('For therapy professionals'), H('Bring your license. Find <span class="chalk-ul">your fit</span> in school-based work.', 'h2'),
+                T('<p>We are building a network of licensed SLPs, OTs, PTs, school counselors, and more!</p>'
+                  '<p>Tell us about your license and where you would like to grow!</p>'),
                 C('acts', B('Join Our Team', U['join']))),
               X(svg('doodle.svg') + TRAY, 'deco'), title='Chalkboard')), tag='section', title='For clinicians')
     proof = C('proof', C('wrap', C('ph', T('<p><strong>[PLACEHOLDER: proof, no content until approved]</strong>Reserved space. No numbers, logos or quotes.</p>'), title='Proof placeholder')),
@@ -137,20 +157,25 @@ def home():
 def about():
     story = C('sec', C('wrap story',
               C('sheet rv', EYE('Our story'), H('Built around how schools <span class="hl">already work.</span>', 'h2'),
-                T("<p>We work with school systems to size therapy support, match licensed clinicians to students' needs, and take care of onboarding and billing. Your team keeps identifying need and assigning referrals.</p>"
-                  '<p>We serve students virtually today, and we will add in-person services at schools and facilities as we grow.</p>'), title='Story sheet'),
+                T('<p>We are a team of two who have a uniquely deep understanding of this industry with collectively 12 years of experience.</p>'
+                  '<p><strong>Our operational experience:</strong></p>'),
+                T('<ul><li>Employed directly with virtual schools</li><li>Trained provider companies for virtual therapy and school systems</li>'
+                  '<li>Worked for other provider companies in every operational position</li><li>Provided support and training for 20-100 contracted therapy professionals</li>'
+                  '<li>Contracted with over 20 states nationwide</li><li>Hired, onboarded and trained over 200 contractors individually</li></ul>'),
+                T('<p>Our well-rounded knowledge has allowed us to hit the ground running due to the lack of training or learning curve needed. '
+                  "We have a passion to harvest a team of the highest-quality professionals who have students' growth as their priority in mind.</p>"), title='Story sheet'),
               C('note rv', H('Based in Canton, GA.', 'p'), T('<p>Working with K-12 school systems.</p>'), title='Sticky note')),
               tag='section', title='Story')
     pr = C('sec tight on-paper', C('wrap',
            C('sec-head row', C('', EYE('What guides us'), H('Three principles.', 'h2')), H('Placeholder principles', 'p', 'tag')),
-           steps_cards([('[Principle one]', '[One or two sentences, to be written by the founders.]'),
-                        ('[Principle two]', '[One or two sentences, to be written by the founders.]'),
-                        ('[Principle three]', '[One or two sentences, to be written by the founders.]')], c3=True, stages=(2, 3, 4))),
+           steps_cards([('Growth', 'We support and harness the growth of our professionals, schools, students, families, and community.'),
+                        ('Reliable Support', 'We have a vast knowledge of this industry and full confidence that we provide exceptional service and care.'),
+                        ('Peace of Mind', 'Schools, parents, and students will understand our intentions of providing the highest quality of care.')], c3=True, stages=(2, 3, 4))),
            tag='section', title='Principles')
     cta = C('sec tight on-grid', C('wrap', ticket('Working with a school system? <span class="it">Let\'s talk.</span>', 'Partner With Us', U['partner'], flush=True)),
             tag='section', title='Closing call to action')
     return top(page_intro('About', 'Therapy for K-12 students, <span class="it">through their schools.</span>',
-                          'Good to Grow Therapy is based in Canton, GA. We provide therapy to K-12 students through school systems.',
+                          'Good to Grow Therapy is based in Cherokee County, GA. We provide therapy to pre-K to 12th grade students through school systems.',
                           B('Partner With Us', U['partner']), svg('about.svg')), story, pr, cta)
 
 # ---------------------------------------------------------------- PARTNER
@@ -159,16 +184,16 @@ def partner():
              C('sec-head', EYE('Ways to partner'), H('Two ways to work with us.', 'h2')),
              C('ways',
                C('way rv', X(f'<span class="flag">Available now</span><div class="ibox">{svg("ico-laptop.svg")}</div>'), H('Virtual services', 'h3'),
-                 T('<p>Licensed clinicians work with your students virtually. We handle sizing, matching, onboarding and billing with your school.</p>'), title='Virtual'),
-               C('way alt rv', X(f'<span class="flag">Placeholder</span><div class="ibox">{svg("ico-school.svg")}</div>'), H('In-person services at your school or facility', 'h3'),
-                 T('<p>[Placeholder: in-person services wording, to be written by the founders.]</p>'), title='In person'))),
+                 T('<p>Licensed therapy professionals work with your students virtually. Let us know your needs and we will provide the service.</p>'), title='Virtual'),
+               C('way alt rv', X(f'<div class="ibox">{svg("ico-school.svg")}</div>'), H('In-person services at your school or facility', 'h3'),
+                 T('<p>Licensed therapy professionals work with your students at your school or facility. Let us know your needs and we will provide the service.</p>'), title='In person'))),
              tag='section', title='Ways to partner')
     proc = how_band('The process', 'Four steps, from first call to <span class="it">first invoice.</span>',
-                    'Each step has one job. Your team stays in charge of referrals.', HOW_STEPS)
+                    'Each step has one job. Your team stays in charge of referrals.', PARTNER_STEPS)
     split = C('sec', C('wrap',
-              C('sec-head row', C('', EYE('Who does what'), H('What we handle, and what your team keeps.', 'h2')), H('Draft, to be confirmed', 'p', 'tag')),
+              C('sec-head', EYE('Who does what'), H('What we handle, and what your team keeps.', 'h2')),
               C('split',
-                C('board dark rv', EYE('We handle'), T('<ul><li>Clinician sizing and matching</li><li>Clinician onboarding</li><li>Billing with your school or district</li></ul>'),
+                C('board dark rv', EYE('We handle'), T('<ul><li>Identifying related services need</li><li>Onboarding, fast and efficient</li><li>Experienced service delivery</li></ul>'),
                   X(TRAY, 'deco'), title='We handle'),
                 C('sheet rv', EYE('Your team keeps'), T('<ul><li>Identifying student need</li><li>Assigning referrals</li></ul>'), title='Your team keeps'))),
               tag='section', title='What we handle')
@@ -189,16 +214,17 @@ def partner():
                        ('We talk through your needs', 'Then we plan the support together.')], 'Partner inquiry', form)
     fs['settings']['_element_id'] = 'inquiry'
     return top(page_intro('Partner With Us', 'A therapy partner for your <span class="it">school or district.</span>',
-                          'For school districts, brick-and-mortar schools, clinics and institutions that need therapy support for K-12 students.',
+                          'For virtual and brick-and-mortar schools that need therapy support for pre-K to 12th grade students.',
                           B('Start an inquiry', '#inquiry', 'btn-r btn-down'), svg('partner.svg')), ways, proc, split, pointer, fs)
 
 # ---------------------------------------------------------------- JOIN
 def join():
-    roles = [('Speech-language pathology', 'Licensed speech-language pathologists.', I_SPEECH), ('Occupational therapy', 'Licensed occupational therapists.', I_OT),
-             ('Physical therapy', 'Licensed physical therapists.', I_PT), ('Counseling', 'Licensed counselors.', I_HEART)]
+    roles = [('Speech-Language Pathologists', I_SPEECH), ('Occupational Therapists', I_OT), ('Physical Therapists', I_PT), ('School Counselors', I_HEART),
+             ('School Psychologists', I_PSY), ('Registered Nurses', I_NURSE), ('Social Workers', I_SOCIAL), ('Teachers of the Hearing Impaired', I_EAR),
+             ('Teachers of the Visually Impaired', I_EYE), ('And more!', I_MORE)]
     rl = C('sec', C('wrap',
-           C('sec-head row', C('', EYE('Roles we are building toward'), H('Licensed clinicians we work with.', 'h2')), H('Placeholder roles', 'p', 'tag')),
-           C('roles', *[C('rbadge rv', X(f'<span class="ibox">{i}</span>'), H(t, 'h3'), T(f'<p>{d}</p>'), title=t) for t, d, i in roles])),
+           C('sec-head', EYE('Roles we are building toward'), H('Licensed professionals we work with.', 'h2')),
+           C('roles', *[C('rbadge rv', X(f'<span class="ibox">{i}</span>'), H(t, 'h3'), title=t) for t, i in roles])),
            tag='section', title='Roles')
     hj = how_band('How joining works', 'Three plain steps.', 'Placeholder steps',
                   [('Share your interest', 'Tell us your license type and the states where you are licensed.'),
@@ -214,13 +240,13 @@ def join():
         field('text', 'states', 'States licensed', True, '50'),
         field('textarea', 'message', 'Message', True, rows='5'),
         *common_fields_end('j')], '/thanks-careers/')
-    note = C('note rv', H('Independent contractors.', 'p'), T('<p>Clinicians work with schools as independent contractors.</p>'), title='Sticky note')
+    note = C('note rv', H('Independent contractors.', 'p'), T('<p>Professionals work with schools through us as independent contractors.</p>'), title='Sticky note')
     fs = form_section('Interest form', 'Tell us about your license.',
                       "We only ask for the basics. Please don't send credentials or verification documents through this site.", [], 'Join Our Team', form,
                       side_extra=note, torn=False)
     fs['settings']['_element_id'] = 'interest'
     return top(page_intro('Join Our Team', 'Bring your license. Find your fit in <span class="it">school-based work.</span>',
-                          'For licensed clinicians who want to serve K-12 students as independent contractors.',
+                          'For licensed therapy professionals who want to serve pre-K to 12th grade students as independent contractors.',
                           B('Share your interest', '#interest', 'btn-r btn-down'), svg('join.svg'), 'dark'), rl, hj, fs)
 
 # ---------------------------------------------------------------- CONTACT
@@ -233,17 +259,17 @@ def contact():
         field('textarea', 'message', 'Message', True, rows='5'),
         *common_fields_end('c')], '/thanks-contact/')
     fs = form_section('Contact form', 'Send us a message.',
-                      'Schools and districts can also use the partner inquiry form. Clinicians can use the interest form on Join Our Team.',
+                      'Schools and districts can also use the partner inquiry form. Therapy professionals can use the interest form on the Join Our Team page.',
                       [('You send a message', 'Your name, email and a short note.'), ('We follow up by email', 'We read every message.')], 'Contact us', form, torn=False)
-    acts = C('acts', B('Schools: Partner With Us', U['partner'], 'btn-link'), B('Clinicians: Join Our Team', U['join'], 'btn-link'))
+    acts = C('acts', B('Schools: Partner With Us', U['partner'], 'btn-link'), B('Professionals: Join Our Team', U['join'], 'btn-link'))
     return top(page_intro('Contact', 'One place to <span class="it">reach us.</span>', 'Send us a message and we will follow up by email.', acts, svg('contact.svg')), fs)
 
 # ---------------------------------------------------------------- COMPLIANCE AND FAQ
 def compliance():
-    qa = ACC([('Do you work with families directly?', [T('<p>No. We work with school systems, districts and institutions. Students are served through their school.</p>')]),
-              ('What do you handle for our school?', [T('<p>We handle clinician sizing and matching, onboarding and billing. Your team keeps identifying need and assigning referrals.</p>')]),
+    qa = ACC([('Do you work with families directly?', [T('<p>No. We work with school systems, districts, and institutions. Students with IEPs and 504 plans are provided therapy as school-based services.</p>')]),
+              ('What do you handle for our school?', [T('<p>We handle our therapy professional oversight, onboarding, and referral/caseload management.</p>')]),
               ('Does this website collect student information?', [T("<p>No. None of our forms ask for student names or student information, and we ask that you don't include any.</p>")]),
-              ('Do you provide services virtually or in person?', [T('<p>We serve students virtually today. We will add in-person services at schools and facilities as we grow.</p>')]),
+              ('Do you provide services virtually or in person?', [T('<p>We serve students both virtually and in-person in Georgia. If you have a need elsewhere, please reach out so we can have a conversation of growth!</p>')]),
               ('How do we get started?', [T('<p>Send a partner inquiry from our Partner With Us page, and we will follow up by email to set up a first conversation.</p>')])], 'qa-acc faq-list')
     faq = C('sec', C('wrap', C('sec-head', EYE('Section 1'), H('Frequently asked questions.', 'h2')), qa,
                      T('<p>[Room for more questions as the founders approve them.]</p>', 'slot-note')), tag='section', title='FAQ')
@@ -260,7 +286,7 @@ def compliance():
             tag='section', title='Closing call to action')
     return top(page_intro('Compliance and FAQ', 'Questions and answers for <span class="it">school teams.</span>',
                           'Plain answers to the questions districts ask when they vet a therapy partner.',
-                          B('Compliance documents', '#documents', 'btn-link'), svg('compliance.svg')), faq, docs, cta)
+                          None, svg('compliance.svg')), faq, cta)
 
 # ---------------------------------------------------------------- LEGAL + THANKS
 def legal(name, what):

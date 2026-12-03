@@ -186,10 +186,10 @@ body .folder .lbl{font:700 .72rem var(--body);letter-spacing:.14em;text-transfor
 body .folder .e-n-accordion-item>.e-con{border:0;padding:0 22px 24px;background:transparent}
 body .folder .e-n-accordion-item>.e-con .elementor-widget-text-editor{font-size:1rem;padding:14px 16px;background:var(--warm);color:var(--deep);border-radius:6px;box-shadow:0 8px 16px -10px rgba(0,0,0,.5)}
 body .folder.f2{--f:var(--slate);--t:var(--warm)}body .folder.f3{--f:var(--warm)}body .folder.f4{--f:var(--carn);--t:var(--warm)}
-/* plus/minus drawn on every accordion summary */
-body .e-n-accordion-item-title::after{content:"";flex:none;width:40px;height:40px;border-radius:50%;border:2px solid currentColor;background:linear-gradient(currentColor,currentColor) center/14px 2.5px no-repeat,linear-gradient(currentColor,currentColor) center/2.5px 14px no-repeat;transition:transform .3s var(--ease)}
-body .e-n-accordion-item-title:hover::after{transform:rotate(90deg)}
-body .e-n-accordion-item[open]>.e-n-accordion-item-title::after{background:linear-gradient(currentColor,currentColor) center/14px 2.5px no-repeat;transform:none}
+/* down caret on every accordion summary, turns to an up caret when open */
+body .e-n-accordion-item-title::after{content:"";flex:none;width:40px;height:40px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18.5' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3Cpath d='M13.5 17l6.5 6.5 6.5-6.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18.5' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3Cpath d='M13.5 17l6.5 6.5 6.5-6.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;transition:transform .3s var(--ease)}
+body .e-n-accordion-item-title:hover::after{transform:translateY(3px)}
+body .e-n-accordion-item[open]>.e-n-accordion-item-title::after{transform:rotate(180deg)}
 @media (max-width:1000px){body .e-con.folders{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){body .e-con.folders{grid-template-columns:1fr}body .folder .e-n-accordion-item-title-text{min-height:0}}
 
@@ -356,18 +356,21 @@ body .g2g-form .elementor-error .elementor-field{border-color:var(--carn)}
 @media (max-width:640px){body .g2g-form .elementor-field-group:not(.elementor-field-type-submit):not(.elementor-field-group-privacy){width:100%!important;flex-basis:100%!important}}
 
 /* ---------- Join: role badges ---------- */
-body .e-con.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(16px,2vw,26px)}
+body .e-con.roles{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(16px,2vw,26px);row-gap:36px}
+body .e-con.rbadge{display:flex;flex-direction:column;justify-content:center;min-height:250px}
 body .e-con.rbadge{position:relative;display:block;background:linear-gradient(var(--c) 0 64px,var(--warm) 64px);border:2px solid var(--deep);border-radius:18px;padding:128px 22px 26px;text-align:center;box-shadow:0 18px 26px -18px rgba(31,58,57,.75);transform:rotate(var(--r,0deg));transition:transform .35s var(--ease);color:var(--deep)}
-body .e-con.rbadge:nth-child(1){--c:var(--rajah);--r:-1.5deg}body .e-con.rbadge:nth-child(2){--c:var(--slate);--r:1deg}body .e-con.rbadge:nth-child(3){--c:var(--carn);--r:-.8deg}body .e-con.rbadge:nth-child(4){--c:var(--champ);--r:1.6deg}
+body .e-con.rbadge:nth-child(5n+1){--c:var(--rajah);--r:-1.5deg}body .e-con.rbadge:nth-child(5n+2){--c:var(--slate);--r:1deg}body .e-con.rbadge:nth-child(5n+3){--c:var(--carn);--r:-.8deg}body .e-con.rbadge:nth-child(5n+4){--c:var(--champ);--r:1.6deg}body .e-con.rbadge:nth-child(5n){--c:var(--deep);--r:-1deg}
 body .e-con.rbadge:hover{transform:rotate(0) translateY(-8px)}
 body .e-con.rbadge::before{content:"";position:absolute;left:50%;top:16px;width:58px;height:14px;margin-left:-29px;border-radius:8px;background:var(--warm);border:2px solid var(--deep)}
 body .rbadge .elementor-widget-html{position:static}
 body .rbadge .ibox{position:absolute;left:50%;top:34px;margin:0 0 0 -38px;width:76px;height:76px;background:var(--warm);border:2px solid var(--deep)}
 body .rbadge .ibox svg{width:36px;height:36px}
-body .rbadge h3.elementor-heading-title{margin:20px 0 8px;color:var(--deep)}
+body .rbadge h3.elementor-heading-title{margin:20px 0 0;color:var(--deep);font-size:clamp(1.1rem,1.4vw,1.3rem);line-height:1.15}
 body .rbadge .elementor-widget-text-editor{font-size:1rem}
-@media (max-width:980px){body .e-con.roles{grid-template-columns:1fr 1fr;row-gap:32px}}
-@media (max-width:520px){body .e-con.roles{grid-template-columns:1fr}}
+@media (max-width:1100px){body .e-con.roles{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:760px){body .e-con.roles{grid-template-columns:1fr 1fr;row-gap:32px}}
+@media (max-width:760px){body .e-con.rbadge{min-height:0;padding:116px 12px 20px}body .rbadge h3.elementor-heading-title{font-size:1.05rem}}
+@media (max-width:340px){body .e-con.roles{grid-template-columns:1fr}}
 
 /* ---------- Compliance: filing cabinet ---------- */
 body .e-con.cabinet{display:block;background:var(--slate);border:3px solid var(--deep);border-radius:22px;padding:clamp(18px,2.4vw,28px);box-shadow:0 30px 40px -30px rgba(0,0,0,.6)}
@@ -430,3 +433,5 @@ body .site-logo a{display:inline-block;border-radius:8px}
 @media (max-width:560px){body .site-logo img{height:42px}}
 body .btn-cta .elementor-button{white-space:nowrap}
 @media (max-width:420px){body .site-logo img{height:34px}body .btn-cta .elementor-button{padding:0 12px;font-size:.9rem;min-height:44px}body .e-con.hdr-row{gap:10px}body .e-con.hdr-nav{gap:6px}}
+
+body .elementor-widget.js-hook{display:none}

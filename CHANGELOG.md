@@ -2,6 +2,27 @@
 
 All notable changes to the Good to Grow Therapy Elementor kit. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-04
+
+Client review round 2 changes.
+
+### Added
+- Privacy Policy and Accessibility Statement text (for client and attorney review), dated December 4, 2026, contact admin1@goodtogrowtherapy.com.
+- Home: experience strip (12 years, 200+ contractors, 20+ states) in place of the placeholder box.
+
+### Changed
+- Footer: "Therapy for pre-K and K-12 students, delivered through school systems." and "Cherokee County, GA."
+- Home: FAQ answer for "What do you handle for our school?".
+- About: sticky note reads "Based in Cherokee County, GA." / "Working with pre-K and K-12 school systems."
+- Partner With Us: process heading, subtext and four steps match the home page; In-person card shows the "Available now" tag.
+
+### Removed
+- Home: "Draft list" sticky in Services.
+- About: "Placeholder principles" tag.
+- Join Our Team: "Placeholder steps" tag.
+- Compliance and FAQ: "[Room for more questions…]" note.
+- Privacy Policy and Accessibility Statement: "[DRAFT]" stamps and placeholder lines.
+
 ## [1.2.0] - 2026-12-03
 
 Client review changes (GoodtoGrowV1Fback). Only the items in the client's PDF were changed, using their wording.

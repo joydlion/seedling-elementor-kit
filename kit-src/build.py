@@ -3,7 +3,7 @@ import json, pathlib, zipfile, datetime, random
 from el import *
 
 random.seed(2026)
-VERSION = '1.2.0'
+VERSION = '1.3.0'
 ROOT = pathlib.Path(__file__).resolve().parent
 SVG = ROOT / 'svg'
 OUT = ROOT / 'build'
@@ -74,15 +74,11 @@ HOW_STEPS = [('Partner', 'Initial conversations about related services opportuni
              ('Identify needs', 'Together, we determine any areas that we can provide services for.'),
              ('Match and onboard', 'We hire and onboard our top-quality therapy professionals.'),
              ('Good to grow!', 'Expect a seamless experience and trust that our professionals are providing the best care for your students.')]
-PARTNER_STEPS = [('Partner', 'Your school or district reaches out, and we talk through what your students need.'),
-             ('Identify need', 'Your team identifies students and shares referrals through your usual process.'),
-             ('Match and onboard', 'We size the support, match licensed clinicians and handle their onboarding.'),
-             ('Serve and invoice', 'Clinicians work with your students, and we handle billing with your school.')]
 HOW_H2 = 'Four steps, from conversation to <span class="it">Good to Grow!</span>'
 HOW_NOTE = 'Every partnership grows the same way. You have the referrals, and we provide the services.'
 
 def how_band(eyebrow, h2, note, steps, c3=False, stages=(1, 2, 3, 4), note_is_tag=False):
-    right = H(note, 'p', 'tag') if note_is_tag else T(f'<p>{note}</p>', 'how-note')
+    right = None if not note else (H(note, 'p', 'tag') if note_is_tag else T(f'<p>{note}</p>', 'how-note'))
     return C('how dark', C('wrap', C('how-top', C('', EYE(eyebrow), H(h2, 'h2')), right), steps_cards(steps, c3, stages)),
              tag='section', title='How it works')
 
@@ -122,8 +118,7 @@ def home():
     folders = [ACC([(f'<span class="lbl" aria-hidden="true">File 0{i+1}</span>{n}', [T(f'<p>{d}</p>')])], cls)
                for i, (n, d, cls) in enumerate(services)]
     svc = C('svc', C('wrap',
-                     C('svc-top', C('', EYE('Services'), H('Support across the therapies your students need.', 'h2')),
-                       T('<p>Draft list. Service names are placeholders until confirmed.</p>', 'sticky')),
+                     C('svc-top', C('', EYE('Services'), H('Support across the therapies your students need.', 'h2'))),
                      C('folders', *folders), X(FOLDER_JS, 'js-hook')), tag='section', title='Services')
     schools = C('schools', C('wrap schools-grid',
                 C('sheet rv', X(BINDER_CLIP), EYE('For schools and districts'),
@@ -140,10 +135,13 @@ def home():
                   '<p>Tell us about your license and where you would like to grow!</p>'),
                 C('acts', B('Join Our Team', U['join']))),
               X(svg('doodle.svg') + TRAY, 'deco'), title='Chalkboard')), tag='section', title='For clinicians')
-    proof = C('proof', C('wrap', C('ph', T('<p><strong>[PLACEHOLDER: proof, no content until approved]</strong>Reserved space. No numbers, logos or quotes.</p>'), title='Proof placeholder')),
-              tag='section', title='Proof (placeholder)')
+    stats = [('12 years', 'collectively in the industry'), ('200+', 'contractors hired, onboarded and trained'), ('20+ states', 'contracted nationwide')]
+    proof = C('proof', C('wrap',
+              C('sec-head', EYE('Experience that schools can lean on'), H('Built on years inside school-based therapy.', 'h2')),
+              C('stats', *[C('stat rv', H(n, 'p', 'num'), T(f'<p>{l}</p>'), title=n) for n, l in stats])),
+              tag='section', title='Experience')
     qa = ACC([('Do you work with families directly?', [T('<p>No. We work with school systems, districts and institutions. Students are served through their school.</p>')]),
-              ('What do you handle for our school?', [T('<p>We handle clinician sizing and matching, onboarding and billing. Your team keeps identifying need and assigning referrals.</p>')]),
+              ('What do you handle for our school?', [T('<p>We handle our therapy professional oversight, onboarding, and referral/caseload management.</p>')]),
               ('Does this website collect student information?', [T("<p>No. None of our forms ask for student names or student information, and we ask that you don't include any.</p>")])], 'qa-acc')
     faq = C('faq torn', C('wrap',
             C('faq-grid', C('', EYE('FAQ'), H('Questions schools <span class="it">ask us.</span>', 'h2'),
@@ -164,10 +162,10 @@ def about():
                   '<li>Contracted with over 20 states nationwide</li><li>Hired, onboarded and trained over 200 contractors individually</li></ul>'),
                 T('<p>Our well-rounded knowledge has allowed us to hit the ground running due to the lack of training or learning curve needed. '
                   "We have a passion to harvest a team of the highest-quality professionals who have students' growth as their priority in mind.</p>"), title='Story sheet'),
-              C('note rv', H('Based in Canton, GA.', 'p'), T('<p>Working with K-12 school systems.</p>'), title='Sticky note')),
+              C('note rv', H('Based in Cherokee County, GA.', 'p'), T('<p>Working with pre-K and K-12 school systems.</p>'), title='Sticky note')),
               tag='section', title='Story')
     pr = C('sec tight on-paper', C('wrap',
-           C('sec-head row', C('', EYE('What guides us'), H('Three principles.', 'h2')), H('Placeholder principles', 'p', 'tag')),
+           C('sec-head', EYE('What guides us'), H('Three principles.', 'h2')),
            steps_cards([('Growth', 'We support and harness the growth of our professionals, schools, students, families, and community.'),
                         ('Reliable Support', 'We have a vast knowledge of this industry and full confidence that we provide exceptional service and care.'),
                         ('Peace of Mind', 'Schools, parents, and students will understand our intentions of providing the highest quality of care.')], c3=True, stages=(2, 3, 4))),
@@ -185,11 +183,10 @@ def partner():
              C('ways',
                C('way rv', X(f'<span class="flag">Available now</span><div class="ibox">{svg("ico-laptop.svg")}</div>'), H('Virtual services', 'h3'),
                  T('<p>Licensed therapy professionals work with your students virtually. Let us know your needs and we will provide the service.</p>'), title='Virtual'),
-               C('way alt rv', X(f'<div class="ibox">{svg("ico-school.svg")}</div>'), H('In-person services at your school or facility', 'h3'),
+               C('way alt rv', X(f'<span class="flag">Available now</span><div class="ibox">{svg("ico-school.svg")}</div>'), H('In-person services at your school or facility', 'h3'),
                  T('<p>Licensed therapy professionals work with your students at your school or facility. Let us know your needs and we will provide the service.</p>'), title='In person'))),
              tag='section', title='Ways to partner')
-    proc = how_band('The process', 'Four steps, from first call to <span class="it">first invoice.</span>',
-                    'Each step has one job. Your team stays in charge of referrals.', PARTNER_STEPS)
+    proc = how_band('The process', HOW_H2, HOW_NOTE, HOW_STEPS)
     split = C('sec', C('wrap',
               C('sec-head', EYE('Who does what'), H('What we handle, and what your team keeps.', 'h2')),
               C('split',
@@ -226,7 +223,7 @@ def join():
            C('sec-head', EYE('Roles we are building toward'), H('Licensed professionals we work with.', 'h2')),
            C('roles', *[C('rbadge rv', X(f'<span class="ibox">{i}</span>'), H(t, 'h3'), title=t) for t, i in roles])),
            tag='section', title='Roles')
-    hj = how_band('How joining works', 'Three plain steps.', 'Placeholder steps',
+    hj = how_band('How joining works', 'Three plain steps.', None,
                   [('Share your interest', 'Tell us your license type and the states where you are licensed.'),
                    ('We follow up', 'We reach out by email to learn more about your practice.'),
                    ('Find your fit', 'We talk through school-based contract work that fits your license.')], c3=True, stages=(2, 3, 4), note_is_tag=True)
@@ -271,8 +268,7 @@ def compliance():
               ('Does this website collect student information?', [T("<p>No. None of our forms ask for student names or student information, and we ask that you don't include any.</p>")]),
               ('Do you provide services virtually or in person?', [T('<p>We serve students both virtually and in-person in Georgia. If you have a need elsewhere, please reach out so we can have a conversation of growth!</p>')]),
               ('How do we get started?', [T('<p>Send a partner inquiry from our Partner With Us page, and we will follow up by email to set up a first conversation.</p>')])], 'qa-acc faq-list')
-    faq = C('sec', C('wrap', C('sec-head', EYE('Section 1'), H('Frequently asked questions.', 'h2')), qa,
-                     T('<p>[Room for more questions as the founders approve them.]</p>', 'slot-note')), tag='section', title='FAQ')
+    faq = C('sec', C('wrap', C('sec-head', EYE('Section 1'), H('Frequently asked questions.', 'h2')), qa), tag='section', title='FAQ')
     docs = C('sec tight', C('wrap', C('cabinet dark rv',
              C('drawer', X('<div class="holder" aria-hidden="true"><span>Compliance</span></div>'),
                C('', EYE('Section 2'), H('Compliance documents.', 'h2'),
@@ -289,11 +285,67 @@ def compliance():
                           None, svg('compliance.svg')), faq, cta)
 
 # ---------------------------------------------------------------- LEGAL + THANKS
-def legal(name, what):
-    skel = '<div class="skel" aria-hidden="true"><b></b>' + '<i></i>' * 5 + '<b></b>' + '<i></i>' * 4 + '<b></b>' + '<i></i>' * 6 + '</div>'
-    return top(page_intro('Legal', f'{name} <span class="stamp">[DRAFT]</span>', what, None, None, 'compact'),
-               C('sec', C('wrap', C('legal', C('sheet', T('<p class="meta">Last updated: [date]</p>'), H('[DRAFT]', 'h2'),
-                                                  T('<p>Text is drafted separately and reviewed by counsel before launch.</p>'), X(skel), title='Legal text'))),
+PRIVACY_HTML = (
+    '<p>Good to Grow Therapy, LLC ("Good to Grow Therapy", "we", "us") is based in Cherokee County, Georgia. This Privacy Policy explains how we handle information you share with us through this website.</p>'
+    '<h2>What this policy covers</h2>'
+    '<p>This policy covers this website and the forms on it. It does not cover records about students we serve through school systems. Those records are handled under our agreements with each school or district and the privacy laws that apply to them.</p>'
+    '<h2>Please do not send student information</h2>'
+    '<p>Our forms are for contact details only. Please do not include student names, student records or any health or education information about a student. If we receive student information through this website, we will delete it from the website and our email.</p>'
+    '<h2>Information we collect</h2>'
+    '<p>When you fill out a form, we collect what you type in:</p>'
+    '<ul><li><strong>Partner inquiry form:</strong> name, role or title, school or organization, work email, phone (optional) and your message.</li>'
+    '<li><strong>Join Our Team interest form:</strong> name, email, phone (optional), license or credential type, states where you are licensed and your message.</li>'
+    '<li><strong>Contact form:</strong> name, email, organization (optional) and your message.</li></ul>'
+    '<p>When you visit the site, our hosting and security tools automatically record basic technical details, such as your IP address, browser type, the pages you visit and the date and time. We use these to keep the site working and secure.</p>'
+    '<h2>How we use your information</h2>'
+    '<ul><li>To reply to your inquiry or message.</li><li>To talk with schools and districts about therapy services.</li>'
+    '<li>To review interest from therapy professionals who want to work with us.</li>'
+    '<li>To send occasional email updates, only if you tick the box on a form asking for them.</li>'
+    '<li>To protect the website from spam and misuse.</li></ul>'
+    '<p>We do not sell your personal information.</p>'
+    '<h2>Email updates</h2>'
+    '<p>We only send email updates if you choose to receive them. You can unsubscribe at any time using the link in any email or by contacting us.</p>'
+    '<h2>Who we share information with</h2>'
+    '<p>We share information only with service providers who help us run this website and our business, such as our website host, SiteGround, and our email provider, Google (Gmail). They may use it only to provide their service to us. We may also share information if the law requires it.</p>'
+    '<h2>Cookies</h2>'
+    "<p>The website uses a small number of cookies needed for it to work and stay secure. If we add analytics tools in the future, we will update this policy. You can block or delete cookies in your browser settings, though some parts of the site may not work as expected.</p>"
+    '<h2>Links to other websites</h2>'
+    "<p>Our website links to our Instagram page. When you visit Instagram or any other website, that site's own privacy policy applies.</p>"
+    '<h2>How long we keep information</h2>'
+    '<p>We keep form submissions for up to 24 months, then delete them, unless we need to keep them longer for an ongoing working relationship or a legal reason.</p>'
+    '<h2>How we protect information</h2>'
+    '<p>We use reasonable safeguards, including a secure (HTTPS) connection, security software and limited access to form submissions. No website can be guaranteed to be completely secure.</p>'
+    '<h2>Children</h2>'
+    '<p>This website is meant for schools, districts and therapy professionals. It is not directed to children, and we do not knowingly collect personal information from children under 13 through this website.</p>'
+    '<h2>Your choices</h2>'
+    '<p>You can ask us to see, correct or delete the personal information you sent through this website. Contact us using the details below.</p>'
+    '<h2>Changes to this policy</h2>'
+    '<p>We may update this policy from time to time. The date at the top shows when it was last changed.</p>'
+    '<h2>Contact us</h2>'
+    '<p>Good to Grow Therapy, LLC<br>Cherokee County, Georgia<br>Email: <a href="mailto:admin1@goodtogrowtherapy.com">admin1@goodtogrowtherapy.com</a></p>')
+
+ACCESS_HTML = (
+    '<p>Good to Grow Therapy wants everyone to be able to use this website, including people with disabilities. We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at Level AA.</p>'
+    '<h2>What we have done</h2>'
+    '<ul><li>Pages can be used with a keyboard, with a visible outline showing where you are.</li>'
+    '<li>A "skip to content" link lets keyboard and screen reader users jump past the menu.</li>'
+    '<li>Text and buttons are designed to meet WCAG colour contrast levels.</li>'
+    '<li>Headings are used in order, so screen readers can move through each page.</li>'
+    '<li>Images that carry meaning have text descriptions, and decorative images are hidden from screen readers.</li>'
+    '<li>Every form field has a visible label, and required fields are marked.</li>'
+    '<li>Animations are reduced or turned off if you have asked your device to reduce motion.</li>'
+    '<li>No video or audio plays on its own.</li></ul>'
+    '<h2>Known limitations</h2>'
+    '<p>We are not aware of any accessibility problems on this website right now. Some content we link to, such as our Instagram page, is run by other companies and may not meet the same standards.</p>'
+    "<h2>Tell us if something doesn't work</h2>"
+    '<p>If you have trouble using any part of this website, or need information in a different format, please contact us:</p>'
+    '<p>Email: <a href="mailto:admin1@goodtogrowtherapy.com">admin1@goodtogrowtherapy.com</a></p>'
+    '<p>We aim to reply within 5 business days.</p>')
+
+def legal(name, what, body, updated='[date of launch]'):
+    return top(page_intro('Legal', name, what, None, None, 'compact'),
+               C('sec', C('wrap', C('legal', C('sheet', T(f'<p class="meta">Last updated: {updated}</p>'),
+                                                  T(body, 'legal-text'), title='Legal text'))),
                  tag='section', title='Legal text'))
 
 def thanks(h1, p):
@@ -314,10 +366,10 @@ def footer():
     return top(C('ftr dark',
                  C('wrap',
                    C('ftop', C('', LOGO('g2g-logo-horizontal-champagne.png', 'site-logo'),
-                               T('<p>Therapy for K-12 students, delivered through school systems.</p>')),
+                               T('<p>Therapy for pre-K and K-12 students, delivered through school systems.</p>')),
                      C('', ICONLIST([('Compliance and FAQ', U['faq']), ('Privacy Policy', U['privacy']),
                                      ('Accessibility Statement', U['a11y']), ('Contact', U['contact'])], 'fl'), tag='nav')),
-                   C('fbot', T('<p>Good to Grow Therapy, LLC. Canton, GA.</p>'), X(social))), title='Footer'))
+                   C('fbot', T('<p>Good to Grow Therapy, LLC. Cherokee County, GA.</p>'), X(social))), title='Footer'))
 
 
 # ---------------------------------------------------------------- REUSABLE SAVED TEMPLATES (Templates > Saved Templates / My Templates)
@@ -419,8 +471,8 @@ PAGES = [  # id, title (sets the slug), builder, extra manifest
     (204, 'Join Our Team', join, {}),
     (205, 'Contact', contact, {}),
     (206, 'Compliance and FAQ', compliance, {}),
-    (207, 'Privacy Policy', lambda: legal('Privacy Policy', 'How Good to Grow Therapy handles information sent through this website.'), {}),
-    (208, 'Accessibility', lambda: legal('Accessibility Statement', 'Our commitment to an accessible website, and how to reach us about a barrier.'), {}),
+    (207, 'Privacy Policy', lambda: legal('Privacy Policy', 'How Good to Grow Therapy handles information sent through this website.', PRIVACY_HTML, 'December 4, 2026'), {}),
+    (208, 'Accessibility', lambda: legal('Accessibility Statement', 'Our commitment to an accessible website, and how to reach us about a barrier.', ACCESS_HTML, 'December 4, 2026'), {}),
     (209, 'Thanks Partner', lambda: thanks('Thank you. We got your inquiry.', 'Thanks for reaching out about your students. We read every inquiry and will follow up by email.'), {}),
     (210, 'Thanks Careers', lambda: thanks('Thank you for your interest.', 'Thanks for telling us about your license. We will follow up by email.'), {}),
     (211, 'Thanks Contact', lambda: thanks('Thank you. We got your message.', 'We read every message and will follow up by email.'), {}),
